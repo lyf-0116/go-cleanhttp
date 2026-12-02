@@ -10,7 +10,9 @@
 // up displacing each other, leading to hard-to-debug issues. This package
 // provides non-shared http.Client and http.Transport structs to ensure that
 // the configuration will not be overwritten by other parts of the application
-// or dependencies.
+// or dependencies. DefaultClient, DefaultTransport, and the clients and
+// transports they construct remain non-shared: every call returns an
+// independent value with idle connections disabled.
 //
 // The DefaultClient and DefaultTransport functions disable idle connections
 // and keepalives. Without ensuring that idle connections are closed before
@@ -20,4 +22,12 @@
 // DefaultPooledClient to receive a client that has connection pooling
 // semantics similar to http.DefaultClient.
 //
+// Pooled transports and clients obtained from TransportRegistry (including
+// DefaultPooledTransport, DefaultPooledClient, and the *ForHost helpers) are
+// shared by registry key. The key includes the host plus the proxy and
+// TLSClientConfig, so callers reaching different hosts or using different
+// proxies or client certificates never reuse one another's connections or
+// handshakes. Entries draw their MaxIdleConnsPerHost from the registry's
+// DefaultMaxIdleConns budget, and an entry is only retired after its in-flight
+// connections finish.
 package cleanhttp
